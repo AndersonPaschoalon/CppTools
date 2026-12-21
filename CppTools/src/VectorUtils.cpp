@@ -2,14 +2,24 @@
 
 std::vector<std::string> VectorUtils::removeDuplicates(const std::vector<std::string>& strVec) 
 {
-    std::set<std::string> uniqueStrings;
+    // Ordered set of references to the values already kept: O(log n) lookup,
+    // O(n log n) overall, without copying the strings into the set.
+    std::set<std::reference_wrapper<const std::string>, std::less<std::string>> seen;
+    std::vector<std::string> result;
     for (const auto& str : strVec) 
     {
-        uniqueStrings.insert(str);
+        if (seen.insert(std::cref(str)).second)
+        {
+            result.push_back(str);
+        }
     }
-
-    std::vector<std::string> result(uniqueStrings.begin(), uniqueStrings.end());
     return result;
+}
+
+std::vector<std::string> VectorUtils::sortAndRemoveDuplicates(const std::vector<std::string>& strVec) 
+{
+    std::set<std::string> uniqueStrings(strVec.begin(), strVec.end());
+    return std::vector<std::string>(uniqueStrings.begin(), uniqueStrings.end());
 }
 
 void VectorUtils::toVec(const char *str, std::vector<std::string> &vec, char separator)
@@ -37,21 +47,6 @@ void VectorUtils::toVec(const char *str, std::vector<std::string> &vec, char sep
 
     // Add the last value after the loop (since there's no trailing separator).
     vec.push_back(value);    
-}
-
-template <typename T>
-std::string VectorUtils::toCsv(const std::vector<T>& src, char separator) 
-{
-    std::ostringstream oss;
-    for (size_t i = 0; i < src.size(); ++i) 
-    {
-        oss << src[i];
-        if (i < src.size() - 1) 
-        {
-            oss << std::string(separator);
-        }
-    }
-    return oss.str();
 }
 
 // template <typename T>

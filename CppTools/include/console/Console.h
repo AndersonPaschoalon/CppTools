@@ -66,8 +66,8 @@ public:
     /**
      * @brief Destructor for the Console class.
      *
-     * The destructor is responsible for cleaning up the Console object. It does not
-     * have any specific actions in this class.
+     * If an asynchronous command is still running, the destructor blocks until it
+     * finishes, because the worker thread writes its result into this object.
      */
     ~Console();
 
@@ -80,8 +80,9 @@ public:
      *
      * @param labels The vector containing the labels for each column of the table.
      * @param tableMatrix The 2D vector containing the data to be printed in the table.
+     *        Rows shorter than labels are padded with empty cells; extra cells are ignored.
      */
-    const static void printTable(std::vector<std::string> labels, std::vector<std::vector<std::string>> tableMatrix);
+    static void printTable(std::vector<std::string> labels, std::vector<std::vector<std::string>> tableMatrix);
 
     /**
      * @brief Execute a shell command and capture the standard output synchronously.
@@ -92,7 +93,8 @@ public:
      *
      * @param command The shell command to be executed.
      * @param stdOut A string to store the standard output of the executed command.
-     * @return The exit status of the executed command.
+     * @return The exit status of the executed command (0-255), or -1 if it could not
+     *         be run or did not exit normally.
      */
     static int executeCommandBlock(const char* command, std::string& stdOut);
 
@@ -103,7 +105,8 @@ public:
      * return immediately after launching the thread. The result of the command execution
      * can be checked using the hasCommandFinished and commandResponse methods.
      *
-     * @param command The shell command to be executed.
+     * @param command The shell command to be executed (copied; the caller's buffer
+     *        does not need to outlive the call).
      * @return True if the thread was successfully launched, false if a command is already in progress.
      */
     bool executeCommandAsync(const char* command);

@@ -11,14 +11,14 @@
 void StringUtils::toLower(std::string &str)
 {
     for (char& c : str) {
-        c = tolower(c);
+        c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
     }    
 }
 
 void StringUtils::toUpper(std::string &str)
 {
     for (char& c : str) {
-        c = toupper(c);
+        c = static_cast<char>(std::toupper(static_cast<unsigned char>(c)));
     }    
 }
 
@@ -135,7 +135,7 @@ bool StringUtils::toBool(const char *str)
     std::string sStr = str;
     std::string lowercaseStr;
     for (char c : sStr) {
-        lowercaseStr += std::tolower(c);
+        lowercaseStr += static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
     }
 
     // Interpret "true", "1" as true, anything else (including empty string) as false
@@ -156,11 +156,11 @@ bool StringUtils::startsWith(const char* fullString, const char* startString)
 
 bool StringUtils::endsWith(const char *fullString, const char *endString)
 {
-    int fullLength = strlen(fullString);
-    int endLength = strlen(endString);
+    size_t fullLength = strlen(fullString);
+    size_t endLength = strlen(endString);
 
     if (fullLength < endLength)
-        return 0;
+        return false;
 
     return (strcmp(fullString + fullLength - endLength, endString) == 0);
 }
