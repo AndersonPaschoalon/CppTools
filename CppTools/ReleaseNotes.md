@@ -1,5 +1,41 @@
 ----
 
+Unreleased (next: 0.2.0.0)
+Author: Anderson Paschoalon
+
+* Major Changes (MAJOR):
+    - `VectorUtils::removeDuplicates` now keeps the original order (first occurrence of each value).
+      The previous behavior (sorted result) is available as `VectorUtils::sortAndRemoveDuplicates`.
+    - `CsvParser::load` replaces previously loaded headers/data and rewinds `getNextLine` (it used to append).
+    - `Console::executeCommandBlock` returns the command exit code (0-255, or -1), like `executeCommandAsync`;
+      it used to return the raw `pclose()` status (e.g. 768 for exit code 3).
+
+* New Features (MINOR):
+    - `CsvParser::NOT_FOUND`, the value returned by `pos()` for an unknown label.
+    - `VectorUtils::toCsv` is usable (defined in the header) and the separator defaults to ','.
+    - Unit tests rewritten: one Unity executable per module (`test/src/test_<Module>.cpp`),
+      isolated temp files, no console output; `make test` runs them all and fails on any failure.
+
+* Bug Fixes (PATCH):
+    - `plog_easy_init` had no `return` (undefined behavior, crashed with SIGILL); calling it twice
+      duplicated every message. `plog_custom.h` got an include guard.
+    - `CsvParser::load`: empty fields were dropped ("a,,b" -> 2 columns); lines over 1023 chars were split;
+      a blank first line was read out of bounds.
+    - `CsvParser::save`: file name copied into a fixed 1024-byte buffer (stack overflow).
+    - `CsvParser::clear` did not rewind `getNextLine`.
+    - `Console::printTable`: out-of-bounds read on rows shorter than the labels.
+    - `Console::executeCommandAsync`: kept the caller's command pointer (could dangle), the worker thread
+      could write into a destroyed `Console`, and a failure to create the thread left it "in progress" forever.
+    - `StringUtils::toLower/toUpper/toBool`: non-ASCII chars passed to `tolower`/`toupper` as negative values.
+    - rapidxml: `rapidxml_iterators.hpp` did not compile (`typedef typename`).
+    - Build: `-Werror=return-type`; no warnings left in the library sources.
+
+* Known Issues:
+    - `_PLOG_*` macros in `plog_custom.h` all map to `PLOG_NONE` (under review).
+    - CSV quoting/escaping is not supported.
+
+----
+
 Version 0.1.0.0
 Author: Anderson Paschoalon
 

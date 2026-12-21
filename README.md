@@ -25,15 +25,20 @@ To build and use CppTools, follow these steps:
 
 2. Build the library and run tests:
     ```bash
-    cd CppTools/Linux
+    cd CppTools/CppTools
     make
+    ```
+    To build and run only the unit tests (one Unity executable per module,
+    sources in `test/src/test_<Module>.cpp`):
+    ```bash
+    make test
     ```
 
 3. Create a usable library package:
     ```bash
     make pkg
     ```
-    The tarball (cpptools_<version>.tar.gz) with the binaries and includes will be created in the Linux/pkg folder.
+    The tarball (cpptools_<version>.tar.gz) with the binaries and includes will be created in the CppTools/pkg folder.
 
 4. Linking to CppTools in your project:
     Create a libs/cpptools/ folder in your project.

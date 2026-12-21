@@ -5,7 +5,8 @@ CXX=g++
 LIB_INCLUDES=-Iinclude/ -Iinclude/console -Iinclude/csv -Iinclude/utils -Iinclude/unity  -Iinclude/thread -Iinclude/tlog
 
 # Specify the flags to use for compiling C++ code
-CXXFLAGS=-std=c++11 -Wall -Wextra -Wunused -pedantic -fPIC $(LIB_INCLUDES)
+# -Werror=return-type: a non-void function without return is undefined behavior
+CXXFLAGS=-std=c++11 -Wall -Wextra -Wunused -pedantic -Werror=return-type -fPIC $(LIB_INCLUDES)
 
 # Specify the flags to use for creating a static library
 ARFLAGS=rcs
@@ -13,11 +14,11 @@ ARFLAGS=rcs
 # Specify the source files to compile
 SRCS=$(wildcard src/*.cpp)
 
-# Specify the source files to compile
-UTEST_SRCS=$(wildcard test/src/*.cpp)
-
-# Specify the source files to compile
+# Unit tests: one Unity executable per test/src/test_<Module>.cpp
+UTEST_SRCS=$(wildcard test/src/test_*.cpp)
 UTEST_INCLUDES=-Itest/include
+UTEST_BIN_DIR=test/bin
+UTEST_EXES=$(patsubst test/src/%.cpp,$(UTEST_BIN_DIR)/%,$(UTEST_SRCS))
 
 # Specify the object directory
 OBJ_DIR=obj
@@ -43,11 +44,8 @@ VERSION=0.1.0.0
 # lib package
 PKG_FILE=$(PKG)_$(VERSION).tar.gz
 
-# test exe
-UTEST_EXE=./test/utest.exe
-
 # Specify the targets that are not files
-.PHONY: all clean pkg run-test
+.PHONY: all clean pkg build-test run-test test
 
 # Specify the default target to build
 all: $(BIN_DIR)/$(LIB) $(BIN_DIR)/$(SHLIB) pkg build-test run-test
@@ -67,7 +65,8 @@ $(BIN_DIR)/$(SHLIB): $(OBJS)
 # Specify the target to clean up the object and library files
 clean:
 	printf "\n\n# Cleaning project...\n"
-	rm -f $(OBJS) $(BIN_DIR)/$(LIB) $(BIN_DIR)/$(SHLIB) pkg/$(PKG_FILE) $(UTEST_EXE)
+	rm -f $(OBJS) $(BIN_DIR)/$(LIB) $(BIN_DIR)/$(SHLIB) pkg/$(PKG_FILE)
+	rm -rf $(UTEST_BIN_DIR)
 
 # Specify the target to create object files from source files
 $(OBJ_DIR)/%.o: src/%.cpp
@@ -81,22 +80,20 @@ pkg:
 	tar -czvf $(PKG_FILE) bin/ include/
 	mv $(PKG_FILE)  pkg/
 
-build-test: $(BIN_DIR)/$(LIB) $(UTEST_SRCS)
-	printf "# Building Unity Tests..."
-	$(CXX) $(CXXFLAGS) $(UTEST_INCLUDES) $(UTEST_SRCS) -o ${UTEST_EXE} $(BIN_DIR)/$(LIB)
+build-test: $(UTEST_EXES)
 
-run-test:
+$(UTEST_BIN_DIR)/%: test/src/%.cpp test/include/test_helpers.h $(BIN_DIR)/$(LIB)
+	mkdir -p $(UTEST_BIN_DIR)
+	$(CXX) $(CXXFLAGS) $(UTEST_INCLUDES) $< -o $@ $(BIN_DIR)/$(LIB) -pthread
+
+# Runs every test executable; fails if any of them fails.
+run-test: build-test
 	printf "\n\n# Running Unity Tests...\n"
-	$(UTEST_EXE)
+	@failed=0; \
+	for t in $(UTEST_EXES); do \
+		printf "\n## %s\n" "$$t"; \
+		$$t || failed=1; \
+	done; \
+	exit $$failed
 
-
-
-
-
-
-
-
-
-
-
-
+test: run-test

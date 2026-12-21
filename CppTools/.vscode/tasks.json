@@ -3,6 +3,7 @@
     "tasks": [
         {
             "label": "build_debug_utest",
+            "detail": "Builds the test file open in the editor (test/src/test_*.cpp) with the library sources, for debugging",
             "type": "shell",
             "command": "g++",
             "args": [
@@ -13,7 +14,7 @@
                 "-Wunused",
                 "-pedantic",
                 "-fPIC",
-                "${workspaceFolder}/test/src/unity_tests.cpp",
+                "${file}",
                 "${workspaceFolder}/src/*.cpp",
                 "-o",
                 "${workspaceFolder}/test/debug_utest.exe",
@@ -23,7 +24,9 @@
                 "-I${workspaceFolder}/include/utils/",
                 "-I${workspaceFolder}/include/unity/",
                 "-I${workspaceFolder}/include/thread/",
-                "-I${workspaceFolder}/include/tlog/"
+                "-I${workspaceFolder}/include/tlog/",
+                "-I${workspaceFolder}/test/include/",
+                "-pthread"
             ],
             "group": "build"
         }
