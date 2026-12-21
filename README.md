@@ -1,6 +1,6 @@
 # CppTools 🚀
 <p align="center">
-  <img src="./Img/CppToolsLogo.jpg">
+  <img src="./Img/CppToolsLogo.webp" alt="CppTools">
 </p>
 CppTools is a powerful C++ library designed to simplify your development process and enhance your C++ projects. 💻 With a collection of useful utilities and open-source libraries, CppTools offers a seamless experience for all C++ developers.
 
