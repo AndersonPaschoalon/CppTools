@@ -1,4 +1,7 @@
 #include "CsvParser.h"
+#include <fstream>
+
+const size_t CsvParser::NOT_FOUND;
 
 
 CsvParser::CsvParser()
@@ -15,44 +18,63 @@ std::string CsvParser::toString()
     return StringUtils::toString(this->headers_names);
 }
 
+std::vector<std::string> CsvParser::splitLine(const std::string& line)
+{
+    std::vector<std::string> row;
+
+    // A blank line has no fields (getNextLine() skips it).
+    if (StringUtils::trimCopy(line.c_str()).empty())
+    {
+        return row;
+    }
+
+    // Split on every comma, keeping empty fields ("a,,b" has 3 columns).
+    size_t start = 0;
+    while (true)
+    {
+        size_t comma = line.find(',', start);
+        std::string field = line.substr(start, comma == std::string::npos ? std::string::npos : comma - start);
+        StringUtils::trim(field);
+        row.push_back(field);
+        if (comma == std::string::npos)
+        {
+            break;
+        }
+        start = comma + 1;
+    }
+    return row;
+}
+
 int CsvParser::load(const char *csv_file)
 {
-    FILE* file = fopen(csv_file, "r");
-    if (!file) 
+    std::ifstream file(csv_file);
+    if (!file.is_open()) 
     {
         std::cerr << "Error: Could not open file " << csv_file << "\n";
         return -1;
     }
 
-    char line[1024];
-    while (fgets(line, sizeof(line), file)) 
+    // Loading replaces whatever was loaded before.
+    this->data.clear();
+    this->headers_names.clear();
+    this->lineCounter = 0;
+
+    // std::getline has no line-length limit (a fixed buffer split long lines).
+    std::string line;
+    while (std::getline(file, line)) 
     {
-        printf("");
-        std::vector<std::string> row;
-        char* token = strtok(line, ",");
-        while (token) 
-        {
-            std::string strToken = token;
-            // clean the string
-            StringUtils::trim(strToken);
-            // add string 
-            row.push_back(strToken);
-            token = strtok(nullptr, ",");
-        }
-        this->data.push_back(row);
+        this->data.push_back(CsvParser::splitLine(line));
     }
 
-    // Assume the first line contains the headers
-    if (!this->data.empty()) 
+    // The first line is the header only if it is marked with '#'
+    if (!this->data.empty() && !this->data[0].empty()) 
     {
-        // check if the first char is a comment
         bool hasHeader = StringUtils::startsWith(data[0][0].c_str(), "#");
         if(hasHeader)
         {
             this->headers_names = this->data[0];
             // Remove headers from data
             this->data.erase(this->data.begin());  
-            //std::cout << "headers_names: " << StringUtils::toString(this->headers_names) << std::endl;
             // remove the header marker from the first label
             this->headers_names[0].erase(0, 1);
             // make sure it does not starts with whitespaces
@@ -60,7 +82,6 @@ int CsvParser::load(const char *csv_file)
         }
     }
 
-    fclose(file);
     return 0;
 }
 
@@ -111,10 +132,10 @@ size_t CsvParser::pos(const char *label)
     {
         if (headers_names[i] == label) 
         {
-            return static_cast<int>(i);
+            return i;
         }
     }
-    return -1;  // Label not found
+    return CsvParser::NOT_FOUND;
 }
 
 std::string CsvParser::getLabel(int colNumber)
@@ -154,6 +175,7 @@ std::vector<std::string> CsvParser::getColumn(int colNumber)
 void CsvParser::clear()
 {
     this->data.clear();
+    this->lineCounter = 0;
 }
 
 void CsvParser::setHeaders(std::vector<std::string> newHeaders)
@@ -186,29 +208,17 @@ void CsvParser::appendLine(std::vector<std::string> newLine)
 
 int CsvParser::save(const char *fileName)
 {
-    char fileExtension[] = ".csv";
-    int fileNameLength = strlen(fileName);
-    int extensionLength = strlen(fileExtension);
-
-    // Check if the file name already ends with ".csv"
-    bool endsWithCsv = StringUtils::endsWith(fileName, fileExtension);
-
-    // Prepare the complete file name with ".csv" if needed
-    char completeFileName[1024];
-    if (endsWithCsv == false)
+    // Append ".csv" if needed (std::string: no fixed-size buffer to overflow)
+    std::string completeFileName(fileName);
+    if (!StringUtils::endsWith(fileName, ".csv"))
     {
-        strcpy(completeFileName, fileName);
-        strcat(completeFileName, fileExtension);
-    }
-    else
-    {
-        strcpy(completeFileName, fileName);
+        completeFileName += ".csv";
     }
 
-    FILE *file = fopen(completeFileName, "w");
+    FILE *file = fopen(completeFileName.c_str(), "w");
     if (!file)
     {
-        printf("Error: Could not open file %s for writing.\n", completeFileName);
+        printf("Error: Could not open file %s for writing.\n", completeFileName.c_str());
         return -1;
     }
 
