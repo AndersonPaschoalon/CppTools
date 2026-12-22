@@ -63,6 +63,42 @@ void test_plogEasyInit_secondCall_updatesSeverity(void)
     TEST_ASSERT_EQUAL_UINT64(0, countOccurrences(test_helpers::readTextFile(logFile), "info-after-error-level"));
 }
 
+void test_logLine_showsFileNameLineAndFunction(void)
+{
+    int line = __LINE__ + 1;
+    PLOGE << "located-message";
+
+    std::string text = test_helpers::readTextFile(logFile);
+    size_t end = text.find("located-message");
+    TEST_ASSERT_TRUE(end != std::string::npos);
+    std::string logLine = text.substr(text.rfind('\n', end) + 1, end - text.rfind('\n', end) - 1);
+    std::string location = "[test_plog_custom.cpp:" + std::to_string(line) + " test_logLine_showsFileNameLineAndFunction] ";
+
+    TEST_ASSERT_TRUE_MESSAGE(logLine.find(location) != std::string::npos, logLine.c_str());
+    // Only the file name: no directory of the source path.
+    TEST_ASSERT_TRUE_MESSAGE(logLine.find("/test_plog_custom.cpp") == std::string::npos, logLine.c_str());
+}
+
+void test_baseName_dropsTheDirectories(void)
+{
+    TEST_ASSERT_EQUAL_STRING("main.cpp", plog::FileLineFormatter::baseName("/src/app/main.cpp"));
+    TEST_ASSERT_EQUAL_STRING("main.cpp", plog::FileLineFormatter::baseName("src\\app\\main.cpp"));
+    TEST_ASSERT_EQUAL_STRING("main.cpp", plog::FileLineFormatter::baseName("main.cpp"));
+    TEST_ASSERT_EQUAL_STRING("", plog::FileLineFormatter::baseName(""));
+    TEST_ASSERT_EQUAL_STRING("", plog::FileLineFormatter::baseName(NULL));
+}
+
+void test_oldDebugMacros_areGone(void)
+{
+    // FLAG_PLOG_DEBUG and the _PLOG_* macros were removed in 0.2.0.0: they
+    // logged every message with severity "none". Use PLOGI, PLOGE, ...
+#if defined(_PLOG_INFO) || defined(_PLOG_ERROR) || defined(_PLOG_DEBUG)
+    TEST_FAIL_MESSAGE("the _PLOG_* macros should no longer exist");
+#else
+    TEST_PASS();
+#endif
+}
+
 int main(void)
 {
     // One log file for the whole executable (plog_easy_init binds it once).
@@ -75,6 +111,9 @@ int main(void)
     RUN_TEST(test_plogEasyInit_messagesAreWrittenToTheLogFile);
     RUN_TEST(test_plogEasyInit_messagesAboveSeverityAreFiltered);
     RUN_TEST(test_plogEasyInit_secondCall_doesNotDuplicateMessages);
+    RUN_TEST(test_logLine_showsFileNameLineAndFunction);
+    RUN_TEST(test_baseName_dropsTheDirectories);
+    RUN_TEST(test_oldDebugMacros_areGone);
     RUN_TEST(test_plogEasyInit_secondCall_updatesSeverity);
 
     int failures = UNITY_END();

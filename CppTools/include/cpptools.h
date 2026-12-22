@@ -26,9 +26,10 @@
 // Plog log framework
 //
 
+// plog_custom.h first: it defines PLOG_CAPTURE_FILE before plog/Log.h.
+#include "plog/plog_custom.h"
 #include "plog/Log.h"
 #include "plog/Initializers/RollingFileInitializer.h"
-#include "plog/plog_custom.h"
 
 
 //

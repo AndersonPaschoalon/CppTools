@@ -49,6 +49,11 @@ target_compile_options(cpptools PRIVATE
 
 target_link_libraries(cpptools PUBLIC Threads::Threads)
 
+# plog records the source file of each message (shown by plog_easy_init's
+# FileLineFormatter). PUBLIC: the file is captured where the PLOG* macro is
+# expanded, i.e. in the consumers' code.
+target_compile_definitions(cpptools PUBLIC PLOG_CAPTURE_FILE)
+
 #
 # Unit tests: one Unity executable per test/src/test_<Module>.cpp, run by ctest
 #

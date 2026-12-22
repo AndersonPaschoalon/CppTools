@@ -15,8 +15,9 @@ It attaches two outputs (*appenders*) to the default logger:
 
 - a **rolling file**: when the file reaches the maximum size, it is renamed
   and a new one is started, keeping at most the given number of files. Each
-  line has the full format (date and time, severity, thread id,
-  `function@line`, message);
+  line has the full format of `plog::FileLineFormatter`: date and time,
+  severity, thread id, `[file:line function]` and the message. The file is
+  only the name of the source file, without its directories;
 - the **console**, with the message only, colored by severity.
 
 We write messages with the stream macros `PLOGV`, `PLOGD`, `PLOGI`, `PLOGW`,
@@ -25,6 +26,14 @@ variants take a condition. A message below the configured severity is
 discarded without being formatted. Calling `plog_easy_init` again only
 changes the severity: the outputs are attached once, so no message is ever
 written twice.
+
+The file name comes from `PLOG_CAPTURE_FILE`, which the
+`cpptools::cpptools` CMake target defines for us. Without it (a build that
+does not use the target, and includes another plog header before
+`cpptools.h`), the location falls back to `[function@line]`.
+
+plog itself has more to offer (other formatters, CSV output, several
+loggers); see its [documentation](https://github.com/SergiusTheBest/plog).
 
 ## Example
 
@@ -72,7 +81,7 @@ see tutorial.log
 Contents of `tutorial.log`:
 
 ```
-2026-12-22 10:34:36.681 INFO  [1274186] [main@14] capture opened, 1200 packets
-2026-12-22 10:34:36.682 WARN  [1274186] [main@15] 3 packets without a TCP header were skipped
-2026-12-22 10:34:36.682 DEBUG [1274186] [main@21] now debug messages are written too
+2026-12-22 11:16:28.960 INFO  [1323033] [logging.cpp:14 main] capture opened, 1200 packets
+2026-12-22 11:16:28.960 WARN  [1323033] [logging.cpp:15 main] 3 packets without a TCP header were skipped
+2026-12-22 11:16:28.960 DEBUG [1323033] [logging.cpp:21 main] now debug messages are written too
 ```

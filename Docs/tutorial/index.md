@@ -25,7 +25,7 @@ README):
 include(FetchContent)
 FetchContent_Declare(cpptools
     GIT_REPOSITORY https://github.com/AndersonPaschoalon/CppTools.git
-    GIT_TAG        cpptools_0.2.0.0
+    GIT_TAG        v0.2.0.0
     SOURCE_SUBDIR  CppTools)
 FetchContent_MakeAvailable(cpptools)
 target_link_libraries(your_target PRIVATE cpptools::cpptools)

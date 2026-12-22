@@ -1,15 +1,15 @@
 # CppTools release notes
 
-## Version [v0.2.0.0](https://github.com/AndersonPaschoalon/CppTools/releases/tag/cpptools_0.2.0.0)
+## Version [v0.2.0.0](https://github.com/AndersonPaschoalon/CppTools/releases/tag/v0.2.0.0)
 
 #### Summary
 
 This release fixes the bugs found while using CppTools in OpenLiTGen, rewrites
 the unit tests, and replaces the Makefile with CMake: projects now fetch a
 release tag straight from GitHub instead of copying binaries. It also adds a
-tutorial with one chapter per module. Known issues: the `_PLOG_*` macros of
-`plog_custom.h` all map to `PLOG_NONE` (under review), and CSV quoting and
-escaping are not supported.
+tutorial with one chapter per module. From this version on, tags follow the
+`vX.Y.Z.W` pattern (the older `cpptools_X.Y.Z.W` tags are kept, with `v*`
+aliases). Known issue: CSV quoting and escaping are not supported.
 
 #### Major changes
 
@@ -36,10 +36,17 @@ escaping are not supported.
   `isnan` macros broke `std::isinf` and `std::isnan` in every program that
   included it. Test code includes the new `cpptools_unity.h` and defines
   `setUp()` and `tearDown()` (Unity's stubs are not enabled).
+- `FLAG_PLOG_DEBUG` and the `_PLOG_*` macros of `plog_custom.h` are removed:
+  they logged every message with severity `none`, which no filter stops. Use
+  plog's own macros (`PLOGI`, `PLOGE`, ...), which keep the real severity.
 
 #### Features
 
 - `CsvParser::NOT_FOUND`, the value returned by `pos()` for an unknown label.
+- `plog::FileLineFormatter`: like plog's `TxtFormatter`, but the location is
+  `[file:line function]`, with the source file name only (no directories).
+  `plog_easy_init` writes the log file with it, and the `cpptools::cpptools`
+  target defines `PLOG_CAPTURE_FILE` so that plog records the file.
 - `cpptools.h` includes rapidxml (`rapidxml.hpp` and its `_iterators`,
   `_print` and `_utils` headers), which was commented out.
 - Unit tests rewritten: one Unity executable per module
@@ -75,7 +82,7 @@ escaping are not supported.
 
 ----
 
-## Version [v0.1.0.0](https://github.com/AndersonPaschoalon/CppTools/releases/tag/cpptools_0.1.0.0)
+## Version [v0.1.0.0](https://github.com/AndersonPaschoalon/CppTools/releases/tag/v0.1.0.0)
 
 #### Summary
 
@@ -112,7 +119,7 @@ supported yet, and the build has many warnings.
 
 ----
 
-## Version [v0.0.0.1](https://github.com/AndersonPaschoalon/CppTools/releases/tag/cpptools_0.0.0.1)
+## Version [v0.0.0.1](https://github.com/AndersonPaschoalon/CppTools/releases/tag/v0.0.0.1)
 
 #### Summary
 
