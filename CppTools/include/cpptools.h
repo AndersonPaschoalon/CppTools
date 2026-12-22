@@ -12,24 +12,15 @@
 #include "csv/CsvParser.h"
 #include "thread/TSQueue.h"
 
-//
-// Unity testes framework
-//
-
-#define UNITY_INCLUDE_SETUP_STUBS 
-#include "unity/unity.h"
-#include "unity/unity_internals.h"
-#include "unity/unity_custom.h"
-
 
 //
-// Rapidxml
+// Rapidxml: header-only XML parser (DOM), printer and file loader
 //
 
-// #include "rapidxml/rapidxml.hpp"
-// #include "rapidxml/rapidxml_iterators.hpp"
-// #include "rapidxml/rapidxml_print.hpp"
-// #include "rapidxml/rapidxml_utils.hpp"
+#include "rapidxml/rapidxml.hpp"
+#include "rapidxml/rapidxml_iterators.hpp"
+#include "rapidxml/rapidxml_print.hpp"
+#include "rapidxml/rapidxml_utils.hpp"
 
 //
 // Plog log framework

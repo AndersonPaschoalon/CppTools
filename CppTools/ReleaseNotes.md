@@ -11,15 +11,21 @@ Author: Anderson Paschoalon
       it used to return the raw `pclose()` status (e.g. 768 for exit code 3).
     - Build system: CMake replaces the Makefile. The `make pkg` tarball is gone; projects fetch a
       release tag with CMake `FetchContent` and link `cpptools::cpptools` (see README).
+    - `cpptools.h` no longer includes the Unity test framework, whose `isinf`/`isnan` macros broke
+      `std::isinf`/`std::isnan` in every program that included it. Test code includes the new
+      `cpptools_unity.h`, and defines `setUp()`/`tearDown()` (Unity's stubs are not enabled).
 
 * New Features (MINOR):
     - `CsvParser::NOT_FOUND`, the value returned by `pos()` for an unknown label.
     - `VectorUtils::toCsv` is usable (defined in the header) and the separator defaults to ','.
     - Unit tests rewritten: one Unity executable per module (`test/src/test_<Module>.cpp`),
-      isolated temp files, no console output; `ctest` (or `runTest.sh`) runs them all and fails on any failure.
+      isolated temp files, no console output; `ctest` (or `buildAndTest.sh`) runs them all and fails on any failure.
     - CMake target `cpptools::cpptools` carries its include directories and links `Threads::Threads`.
       The library is static by default (`-DBUILD_SHARED_LIBS=ON` for a shared one), and its unit tests are
       built only when CppTools is the top-level project (`CPPTOOLS_BUILD_TESTS`).
+    - `cpptools.h` includes rapidxml (`rapidxml.hpp`, `_iterators`, `_print`, `_utils`); it was commented out.
+    - Tutorial (`Docs/tutorial/`): one chapter per module. Its examples are complete programs, built and
+      run by `ctest` as `tutorial_<module>` (`CPPTOOLS_BUILD_EXAMPLES`), so they cannot go stale.
 
 * Bug Fixes (PATCH):
     - `plog_easy_init` had no `return` (undefined behavior, crashed with SIGILL); calling it twice
@@ -32,7 +38,8 @@ Author: Anderson Paschoalon
     - `Console::executeCommandAsync`: kept the caller's command pointer (could dangle), the worker thread
       could write into a destroyed `Console`, and a failure to create the thread left it "in progress" forever.
     - `StringUtils::toLower/toUpper/toBool`: non-ASCII chars passed to `tolower`/`toupper` as negative values.
-    - rapidxml: `rapidxml_iterators.hpp` did not compile (`typedef typename`).
+    - rapidxml: `rapidxml_iterators.hpp` did not compile (`typedef typename`); `rapidxml_print.hpp` warned
+      about an unused parameter under `-Wextra`.
     - Build: `-Werror=return-type`; no warnings left in the library sources.
 
 * Known Issues:

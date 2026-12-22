@@ -12,6 +12,7 @@ else()
 endif()
 
 option(CPPTOOLS_BUILD_TESTS "Build the CppTools unit tests" ${CPPTOOLS_IS_TOP_LEVEL})
+option(CPPTOOLS_BUILD_EXAMPLES "Build (and test) the tutorial examples in ../Docs/tutorial" ${CPPTOOLS_IS_TOP_LEVEL})
 
 find_package(Threads REQUIRED)
 
@@ -65,5 +66,28 @@ if(CPPTOOLS_BUILD_TESTS)
         target_link_libraries(${test_name} PRIVATE cpptools::cpptools)
         add_test(NAME ${test_name} COMMAND ${test_name}
             WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}")
+    endforeach()
+endif()
+
+#
+# Tutorial examples: ../Docs/tutorial/examples/<module>.cpp, each built and run
+# by ctest (as tutorial_<module>), so the tutorial cannot silently go stale.
+#
+
+set(CPPTOOLS_EXAMPLES_DIR "${PROJECT_SOURCE_DIR}/../Docs/tutorial/examples")
+if(CPPTOOLS_BUILD_EXAMPLES AND EXISTS "${CPPTOOLS_EXAMPLES_DIR}")
+    enable_testing()
+    file(GLOB CPPTOOLS_EXAMPLE_SOURCES CONFIGURE_DEPENDS "${CPPTOOLS_EXAMPLES_DIR}/*.cpp")
+    foreach(example_source ${CPPTOOLS_EXAMPLE_SOURCES})
+        get_filename_component(example_name "${example_source}" NAME_WE)
+        set(example_target "tutorial_${example_name}")
+        add_executable(${example_target} "${example_source}")
+        target_compile_options(${example_target} PRIVATE
+            -Wall -Wextra -Wunused -pedantic -Werror=return-type)
+        target_link_libraries(${example_target} PRIVATE cpptools::cpptools)
+        set(example_dir "${CMAKE_CURRENT_BINARY_DIR}/tutorial")
+        file(MAKE_DIRECTORY "${example_dir}")
+        add_test(NAME ${example_target} COMMAND ${example_target}
+            WORKING_DIRECTORY "${example_dir}")
     endforeach()
 endif()
