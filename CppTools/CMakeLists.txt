@@ -1,0 +1,69 @@
+cmake_minimum_required(VERSION 3.14)
+
+# The version lives here only; ReleaseNotes.md documents each release.
+project(CppTools VERSION 0.2.0.0 LANGUAGES CXX)
+
+# True when CppTools is built on its own, false when it is pulled in by
+# another project (add_subdirectory or FetchContent).
+if(CMAKE_SOURCE_DIR STREQUAL PROJECT_SOURCE_DIR)
+    set(CPPTOOLS_IS_TOP_LEVEL ON)
+else()
+    set(CPPTOOLS_IS_TOP_LEVEL OFF)
+endif()
+
+option(CPPTOOLS_BUILD_TESTS "Build the CppTools unit tests" ${CPPTOOLS_IS_TOP_LEVEL})
+
+find_package(Threads REQUIRED)
+
+#
+# Library: static by default, shared with -DBUILD_SHARED_LIBS=ON
+#
+
+file(GLOB CPPTOOLS_SOURCES CONFIGURE_DEPENDS "${PROJECT_SOURCE_DIR}/src/*.cpp")
+
+add_library(cpptools ${CPPTOOLS_SOURCES})
+add_library(cpptools::cpptools ALIAS cpptools)
+
+set(CPPTOOLS_INCLUDE_DIR "${PROJECT_SOURCE_DIR}/include")
+target_include_directories(cpptools PUBLIC
+    "${CPPTOOLS_INCLUDE_DIR}"
+    "${CPPTOOLS_INCLUDE_DIR}/console"
+    "${CPPTOOLS_INCLUDE_DIR}/csv"
+    "${CPPTOOLS_INCLUDE_DIR}/utils"
+    "${CPPTOOLS_INCLUDE_DIR}/unity"
+    "${CPPTOOLS_INCLUDE_DIR}/thread"
+    "${CPPTOOLS_INCLUDE_DIR}/tlog")
+
+# Consumers need at least C++11; they may use a newer standard.
+target_compile_features(cpptools PUBLIC cxx_std_11)
+set_target_properties(cpptools PROPERTIES
+    CXX_EXTENSIONS OFF
+    POSITION_INDEPENDENT_CODE ON
+    VERSION ${PROJECT_VERSION})
+
+# Warnings apply to the library sources only, not to the consumers.
+# -Werror=return-type: a non-void function without return is undefined behavior.
+target_compile_options(cpptools PRIVATE
+    -Wall -Wextra -Wunused -pedantic -Werror=return-type)
+
+target_link_libraries(cpptools PUBLIC Threads::Threads)
+
+#
+# Unit tests: one Unity executable per test/src/test_<Module>.cpp, run by ctest
+#
+
+if(CPPTOOLS_BUILD_TESTS)
+    enable_testing()
+    file(GLOB CPPTOOLS_TEST_SOURCES CONFIGURE_DEPENDS
+        "${PROJECT_SOURCE_DIR}/test/src/test_*.cpp")
+    foreach(test_source ${CPPTOOLS_TEST_SOURCES})
+        get_filename_component(test_name "${test_source}" NAME_WE)
+        add_executable(${test_name} "${test_source}")
+        target_include_directories(${test_name} PRIVATE "${PROJECT_SOURCE_DIR}/test/include")
+        target_compile_options(${test_name} PRIVATE
+            -Wall -Wextra -Wunused -pedantic -Werror=return-type)
+        target_link_libraries(${test_name} PRIVATE cpptools::cpptools)
+        add_test(NAME ${test_name} COMMAND ${test_name}
+            WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}")
+    endforeach()
+endif()

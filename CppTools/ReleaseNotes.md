@@ -1,6 +1,6 @@
 ----
 
-Unreleased (next: 0.2.0.0)
+Version 0.2.0.0
 Author: Anderson Paschoalon
 
 * Major Changes (MAJOR):
@@ -9,12 +9,17 @@ Author: Anderson Paschoalon
     - `CsvParser::load` replaces previously loaded headers/data and rewinds `getNextLine` (it used to append).
     - `Console::executeCommandBlock` returns the command exit code (0-255, or -1), like `executeCommandAsync`;
       it used to return the raw `pclose()` status (e.g. 768 for exit code 3).
+    - Build system: CMake replaces the Makefile. The `make pkg` tarball is gone; projects fetch a
+      release tag with CMake `FetchContent` and link `cpptools::cpptools` (see README).
 
 * New Features (MINOR):
     - `CsvParser::NOT_FOUND`, the value returned by `pos()` for an unknown label.
     - `VectorUtils::toCsv` is usable (defined in the header) and the separator defaults to ','.
     - Unit tests rewritten: one Unity executable per module (`test/src/test_<Module>.cpp`),
-      isolated temp files, no console output; `make test` runs them all and fails on any failure.
+      isolated temp files, no console output; `ctest` (or `runTest.sh`) runs them all and fails on any failure.
+    - CMake target `cpptools::cpptools` carries its include directories and links `Threads::Threads`.
+      The library is static by default (`-DBUILD_SHARED_LIBS=ON` for a shared one), and its unit tests are
+      built only when CppTools is the top-level project (`CPPTOOLS_BUILD_TESTS`).
 
 * Bug Fixes (PATCH):
     - `plog_easy_init` had no `return` (undefined behavior, crashed with SIGILL); calling it twice

@@ -9,7 +9,7 @@ CppTools is a powerful C++ library designed to simplify your development process
 
 - 📚 Comprehensive documentation with examples for quick understanding.
 
-- 📦 Simple build process using make for easy compilation and testing.
+- 📦 CMake build: fetch a release tag straight from GitHub with `FetchContent`.
 
 - 🔧 Bundled with essential open-source libraries for your convenience.
 
@@ -23,30 +23,37 @@ To build and use CppTools, follow these steps:
     git clone https://github.com/AndersonPaschoalon/CppTools.
     ```
 
-2. Build the library and run tests:
+2. Build the library and run the unit tests (CMake 3.14 or newer):
     ```bash
     cd CppTools/CppTools
-    make
+    ./runTest.sh
     ```
-    To build and run only the unit tests (one Unity executable per module,
-    sources in `test/src/test_<Module>.cpp`):
+    The script configures a `build/` folder, builds the static library
+    (`build/libcpptools.a`) and one Unity executable per module (sources in
+    `test/src/test_<Module>.cpp`), and runs them all with `ctest`. By hand:
     ```bash
-    make test
+    cmake -S . -B build
+    cmake --build build
+    ctest --test-dir build --output-on-failure
     ```
+    Pass `-DBUILD_SHARED_LIBS=ON` to build `libcpptools.so` instead.
 
-3. Create a usable library package:
-    ```bash
-    make pkg
-    ```
-    The tarball (cpptools_<version>.tar.gz) with the binaries and includes will be created in the CppTools/pkg folder.
+3. Use CppTools in a CMake project: fetch a release tag straight from GitHub.
+    No binaries are copied into your repository; CppTools is built together with
+    your project, and its unit tests are left out of your build.
+    ```cmake
+    include(FetchContent)
+    FetchContent_Declare(cpptools
+        GIT_REPOSITORY https://github.com/AndersonPaschoalon/CppTools.git
+        GIT_TAG        cpptools_0.2.0.0
+        SOURCE_SUBDIR  CppTools)
+    FetchContent_MakeAvailable(cpptools)
 
-4. Linking to CppTools in your project:
-    Create a libs/cpptools/ folder in your project.
-    Extract the tarball content into the libs/cpptools/ folder.
-    Add the following flags to your g++ compilation command:
-    ```bash
-    -Llibs/cpptools/bin -lcpptools -Ilibs/cpptools/include
+    target_link_libraries(your_target PRIVATE cpptools::cpptools)
     ```
+    To build against a local clone instead (e.g. while changing CppTools), configure
+    with `-DFETCHCONTENT_SOURCE_DIR_CPPTOOLS=/path/to/CppTools` (the repository root).
+
     Use the CppTools library in your code:
 
     In your source code, include "cpptools.h" to access all the necessary headers. For example:
