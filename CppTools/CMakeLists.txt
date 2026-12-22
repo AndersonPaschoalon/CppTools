@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.14)
 
-# The version lives here only; ReleaseNotes.md documents each release.
+# The version lives here only; ReleaseNotes.md (repository root) documents each release.
 project(CppTools VERSION 0.2.0.0 LANGUAGES CXX)
 
 # True when CppTools is built on its own, false when it is pulled in by
